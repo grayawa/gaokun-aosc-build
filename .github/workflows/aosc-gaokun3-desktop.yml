@@ -1,11 +1,12 @@
 name: Build Image - AOSC OS Desktop Gaokun3
 on:
   push:
-    branches: [aosc-desktop]
+    branches: [aosc-desktop, aosc-multiboot]
     paths:
       - ".github/workflows/aosc-gaokun3-desktop.yml"
       - "build.env"
       - "scripts/ci/**"
+      - "scripts/local/install-aosc-multiboot.sh"
       - "scripts/lib/kernel_source.sh"
       - "firmware/**"
       - "tools/**"
@@ -122,6 +123,18 @@ jobs:
         run: |
           chmod +x scripts/ci/50_make_image_aosc.sh
           scripts/ci/50_make_image_aosc.sh
+      - name: Package multiboot installer
+        run: |
+          bash -n scripts/local/install-aosc-multiboot.sh
+          bash -n scripts/ci/55_package_multiboot_aosc.sh
+          bash scripts/ci/55_package_multiboot_aosc.sh
+      - name: Upload multiboot bundle
+        uses: actions/upload-artifact@v7
+        with:
+          name: aosc-gaokun3-multiboot
+          path: ${{ env.ARTIFACT_DIR }}/multiboot/
+          if-no-files-found: error
+          retention-days: 7
       - name: Compress image and prepare release metadata
         id: package
         run: |
